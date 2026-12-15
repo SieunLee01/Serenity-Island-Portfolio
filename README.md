@@ -131,11 +131,13 @@ flowchart LR
 | 해변에서 아이템이 너무 밝게 보임 | 카메라 손전등만 어둡게 하고 햇빛 · 강한 포인트 라이트는 그대로 | 원래 자리 대비 받는 빛을 추정해 아이템 색만 보정 (MaterialPropertyBlock) |
 | 아이템이 확대될 때 순간 엄청 커졌다가 가운데로 감 | 피벗이 모델과 떨어진 아이템을 피벗 기준으로 이동 | 모델의 보이는 중심을 기준으로 이동 |
 | 합치기 결과 팝업이 아이템 슬롯 뒤에 깔림 | 슬롯 하위 Canvas의 정렬 순서가 껐다 켤 때 바뀜 | 열 때마다 순서를 다시 지정 |
+| 전체화면 → 창모드로 돌아가지 않음 | 두 토글이 연동되지 않아, 창모드를 누르면 '꺼짐'으로만 바뀜 | [`ScreenModeToggle`](Assets/Scripts/UI/ScreenModeToggle.cs)에서 항상 하나만 켜지도록 |
 
 ### 신규 연출
 - **아이템 획득:** 3D 아이템이 화면 가운데로 떠올라 둥실거리고, 드래그로 돌려본 뒤 가져가거나 제자리로 돌려놓습니다.
 - **잠드는 연출:** 눈꺼풀이 무겁게 깜빡이는 동안 URP Depth of Field Volume의 weight를 같은 곡선으로 올려 초점이 흐려집니다.
 - **알약 획득 모션:** Screen Space Overlay UI 위에 3D 파티클을 보여주려고, 전용 카메라로 RenderTexture에 찍어 UI 안에 넣었습니다.
+- **체크포인트 외곽선:** 밤을 끝내는 침대가 어두운 방에서 잘 안 보여서, 직접 만든 URP 셰이더 [`Serenity/GlowOutline`](Assets/Resources/SerenityGlowOutline.shader)로 숨 쉬듯 빛나는 외곽선을 넣었습니다. 메쉬를 부드러운 법선(UV3에 저장) 방향으로 부풀린 Inverted Hull이며, 카메라 거리에 비례해 두께를 맞춰 화면에서 일정하게 보입니다. ([`CheckpointOutline`](Assets/Scripts/Effects/CheckpointOutline.cs))
 - **캐릭터 표정:** 팀원이 제작한 얼굴 모퍼(블렌드셰이프)를 연결했습니다. 선택지 결과에 따라 표정이 부드럽게 바뀌었다가 돌아옵니다. 교체 전에 새 메쉬와 기존 메쉬의 바인드포즈·바운드가 일치하는지 검증했습니다.
 
 ### 테스트
@@ -177,6 +179,7 @@ Assets/
 │  ├─ Tablet/ Map/ Result/ Sound/ UI/
 ├─ MyFX/              이펙트 빌더 에디터 툴, Shader Graph 불꽃
 ├─ Shaders/           UI용 RenderTexture 합성 셰이더
+├─ Resources/         체크포인트 발광 외곽선 셰이더
 └─ Tests/PlayMode/    스모크 테스트 + 기능 테스트
 Tools/                테스트 실행 스크립트
 Docs/                 TA 작업 정리

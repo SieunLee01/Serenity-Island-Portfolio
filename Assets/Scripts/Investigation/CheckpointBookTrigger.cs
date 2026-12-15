@@ -5,6 +5,13 @@ public class CheckpointBookTrigger : MonoBehaviour
     [Header("UI to Open on Click")]
     public GameObject checkpointPanel; // DG-Room 씬에 있는 체크포인트 패널을 인스펙터에서 연결해주세요!
 
+    void Awake()
+    {
+        // 눌러야 하는 곳이 잘 보이도록 은은하게 빛나는 외곽선 (직접 붙여 두었으면 그 설정 사용)
+        if (GetComponentInChildren<CheckpointOutline>(true) == null && GetComponentInParent<CheckpointOutline>(true) == null)
+            gameObject.AddComponent<CheckpointOutline>().autoAdded = true;
+    }
+
     void Update()
     {
         // 마우스 좌클릭 시

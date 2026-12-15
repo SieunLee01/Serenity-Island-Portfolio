@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class ScreenModeToggle : MonoBehaviour
@@ -33,9 +33,30 @@ public class ScreenModeToggle : MonoBehaviour
         if (windowedToggle != null) windowedToggle.onValueChanged.AddListener(OnWindowedChanged);
     }
 
+    /// <summary>
+    /// 두 토글이 항상 하나만 켜져 있게 맞춤.
+    /// (전에는 전체화면을 켜도 창모드 토글이 켜진 채 남아서, 창모드를 누르면 '꺼짐'으로 바뀌어
+    ///  아무 일도 일어나지 않았음 → 창모드로 돌아가지 않는 버그)
+    /// </summary>
+    private void SyncToggles(bool full)
+    {
+        if (fullScreenToggle != null) fullScreenToggle.SetIsOnWithoutNotify(full);
+        if (windowedToggle != null) windowedToggle.SetIsOnWithoutNotify(!full);
+    }
+
+    // 켜진 토글을 다시 눌러 둘 다 꺼진 경우에만 현재 화면 모드대로 되돌림.
+    // (ToggleGroup이 다른 토글을 켜는 중에 이쪽을 끄는 경우는 건드리지 않음)
+    private void KeepOneOn()
+    {
+        bool anyOn = (fullScreenToggle != null && fullScreenToggle.isOn) || (windowedToggle != null && windowedToggle.isOn);
+        if (!anyOn) SyncToggles(Screen.fullScreenMode != FullScreenMode.Windowed);
+    }
+
     public void OnFullScreenChanged(bool isOn)
     {
-        if (isOn)
+        // 이미 켜진 토글을 다시 눌러 끄려는 경우: 끄지 않고 그대로 둠
+        if (!isOn) { KeepOneOn(); return; }
+        SyncToggles(true);
         {
             int targetWidth = fullWidth;
             int targetHeight = fullHeight;
@@ -58,7 +79,8 @@ public class ScreenModeToggle : MonoBehaviour
 
     public void OnWindowedChanged(bool isOn)
     {
-        if (isOn)
+        if (!isOn) { KeepOneOn(); return; }
+        SyncToggles(false);
         {
             Screen.SetResolution(windowedWidth, windowedHeight, FullScreenMode.Windowed);
             Debug.Log($"[Screen] 창모드 전환 ({windowedWidth}x{windowedHeight})");
