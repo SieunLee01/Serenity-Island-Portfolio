@@ -11,7 +11,7 @@
 | | |
 |---|---|
 | **영상** | <!-- TODO: YouTube 링크 --> |
-| **다운로드 (Windows)** | [Releases](../../releases/latest) 에서 `SerenityIsland-Windows.zip`을 받아 압축을 풀고 `Serenity.exe` 실행 |
+| **다운로드 (Windows)** | [Releases](../../releases/latest) 에서 `SerenityIsland-Windows.zip`을 받아 압축을 풀고 `Serenity Island` 폴더의 `Serenity Island.exe` 실행 |
 
 **조작법**
 - **낮 (대화):** 클릭으로 대사 넘기기, 선택지 클릭
