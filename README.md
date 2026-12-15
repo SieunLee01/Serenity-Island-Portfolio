@@ -20,7 +20,7 @@
 - **태블릿:** 화면의 태블릿 버튼 → 메모 탭에서 아이템 보기 · 버리기 · 합치기
 - 밤 탐색은 **120초 제한**입니다. 체크포인트 책을 클릭하면 하루가 끝납니다.
 
-<!-- TODO: 대표 스크린샷 / 플레이 영상(GIF 또는 YouTube 링크) -->
+<!-- TODO: 대표 스크린샷 -->
 
 | 항목 | 내용 |
 |---|---|
@@ -28,7 +28,7 @@
 | 엔진 | Unity 6 (6000.3.10f1), URP 17.3 |
 | 플랫폼 | Windows |
 | 형태 | 팀 프로젝트 <!-- TODO: 인원, 기간 --> |
-| 담당 | <!-- TODO: 본인 역할 (예: 클라이언트 프로그래밍, TA) --> |
+| 담당 | **프로그래밍 전체** (게임 코드 · 테스트 · 에디터 툴) · **TA** (연출 · 이펙트 · 셰이더 · 최적화) |
 
 ---
 
@@ -42,13 +42,16 @@ flowchart LR
     Pill -- "아니오" --> Night["밤 · DG<br/>120초 1인칭 탐색"]
     Night -- "체크포인트 책" --> Result
     Night -- "시간 초과" --> Ending
-    Result -- "Day 1~2" --> Day
+    Night -- "배 수리 도구로 배 고치기" --> Ending
+    Result -- "자동 저장" --> Day
     Result -- "Day 3 / 호감도 조건" --> Ending
+    Ending --> Gallery["타이틀 · 엔딩 갤러리"]
 ```
 
 - **낮 (VN 씬):** 캐릭터와 대화하고 선택지를 고릅니다. 선택에 따라 호감도가 오르내리고, 캐릭터가 표정·애니메이션·파티클로 반응합니다.
-- **밤 (DG 씬):** 방 / 중앙홀 / 의무실을 1인칭으로 조사합니다. 가구를 클릭해 확대하고 아이템과 쪽지를 모읍니다. 태블릿 UI(지도·멤버·메모)는 별도 씬을 Additive로 불러옵니다.
-- **3일 구성**이며, 호감도·탐색 여부·쪽지 수에 따라 6개의 엔딩으로 갈립니다.
+- **밤 (DG 씬):** 방(Room) / 해변(Beach) / 하우스(Hause)를 1인칭으로 조사합니다. 가구를 클릭해 확대하고, 아이템을 집어 화면 가운데에서 돌려본 뒤 가져갑니다. 태블릿 UI(지도·멤버·메모)는 별도 씬을 Additive로 불러옵니다.
+- **메모 탭:** 모은 아이템을 보고, 버리고, **합칠** 수 있습니다. 쪽지 4장 → 완성된 쪽지, 판자 2개 + 알 수 없는 부품 + 나침반 → 배 수리 도구.
+- **3일 구성**이며, 호감도·탐색 여부·쪽지·배 수리 도구에 따라 **11개의 엔딩**으로 갈립니다. 본 엔딩은 타이틀의 갤러리에서 다시 볼 수 있고, 하루가 끝날 때마다 자동 저장되어 최근 4개 중 골라 이어할 수 있습니다.
 
 ### 엔딩 분기
 
@@ -60,6 +63,11 @@ flowchart LR
 | 4 | 호감도 Bad | 호감도 0 이하 | 매일 VN 종료 |
 | 5 | 호감도 Good | 호감도 최대(10) 도달 | 매일 VN 종료 |
 | 6 | 쪽지 미완성 | Day 3 종료, 탐색했지만 쪽지 4개 미만 | Day 3 VN 종료 / DG 체크포인트 |
+| 7 | 영원한 항해 | 배를 고침 + 쪽지 미완성 | 해변의 배 클릭 |
+| 8 | 평화롭지 않은 세레니티 | 배를 고침 + 쪽지 4개 | 해변의 배 클릭 |
+| 9 | 호감도 + 쪽지 | 호감도 최대 + 쪽지 4개 | 매일 VN 종료 |
+| 10 | 호감도 + 배 | 호감도 최대 + 배 수리 도구 | 매일 VN 종료 / 배 클릭 |
+| 11 | 호감도 + 쪽지 + 배 | 호감도 최대 + 쪽지 4개 + 배 수리 도구 | 매일 VN 종료 / 배 클릭 |
 
 판정과 씬 전환은 모두 [`EndingManager`](Assets/Scripts/Core/EndingManager.cs) 한 곳에서 처리합니다.
 
@@ -75,15 +83,23 @@ flowchart LR
 | 캐릭터 반응 | [`AffectionButtonEffect`](Assets/Scripts/Effects/AffectionButtonEffect.cs), [`CharacterExpressionController`](Assets/Scripts/AffectionSystem/CharacterExpressionController.cs) | 점수에 따라 Animator 트리거(Happy/Bad/None) + 얼굴 블렌드셰이프(happy/bad/none) + 파티클 + 효과음 |
 | 밤 탐색 | [`InspectCameraController`](Assets/Scripts/Investigation/InspectCameraController.cs), [`FurnitureTarget`](Assets/Scripts/Investigation/FurnitureTarget.cs) | 레이어 기반 레이캐스트로 가구 확대 → 아이템 클릭, 시야 각도 제한 |
 | 타이머 | [`GameTimer`](Assets/Scripts/Core/GameTimer.cs) | 120초 제한, 20초 경고(비네트·심장 소리), 시간 초과 연출 후 엔딩 |
-| 인벤토리 | [`InventorySystem`](Assets/Scripts/InventorySystem/Runtime/InventorySystem.cs), [`ItemPickupPopup`](Assets/Scripts/InventorySystem/Runtime/ItemPickupPopup.cs) | 획득 기록, 쪽지 수 집계, 획득 연출 후 오브젝트 제거 |
-| 엔딩 | [`EndingManager`](Assets/Scripts/Core/EndingManager.cs) | 6개 엔딩 판정, 비동기 씬 로드 |
+| 인벤토리 | [`InventorySystem`](Assets/Scripts/InventorySystem/Runtime/InventorySystem.cs), [`ItemPickupPopup`](Assets/Scripts/InventorySystem/Runtime/ItemPickupPopup.cs) | 획득 기록, 쪽지 수 집계, 획득 후 한 줄 혼잣말 |
+| 아이템 획득 연출 | [`ItemShowcase`](Assets/Scripts/InventorySystem/Runtime/ItemShowcase.cs), [`ItemShowcaseStage`](Assets/Scripts/InventorySystem/Runtime/ItemShowcaseStage.cs) | 3D 아이템이 화면 가운데로 떠올라 드래그로 회전. URP 카메라 스태킹, 크기 정규화, 씬 조명에 맞춘 밝기 보정 |
+| 메모 탭 | [`InventoryPanelUI`](Assets/Scripts/InventorySystem/Runtime/InventoryPanelUI.cs), [`CombineRecipes`](Assets/Scripts/InventorySystem/Data/CombineRecipes.cs) | 아이템 보기 · 버리기 · 합치기, 수집 진행도("모은 쪽지 2 / 4"), 긴 설명 스크롤 |
+| 배 수리 | [`ShipRepairPrompt`](Assets/Scripts/Investigation/ShipRepairPrompt.cs) | 배 수리 도구를 가진 채 배를 클릭하면 질문 → 엔딩 7·8·10·11 |
+| 엔딩 | [`EndingManager`](Assets/Scripts/Core/EndingManager.cs) | 11개 엔딩 판정, 비동기 씬 로드 |
+| 저장 / 이어하기 | [`SaveSystem`](Assets/Scripts/Core/SaveSystem.cs), [`LoadPanelUI`](Assets/Scripts/UI/LoadPanelUI.cs) | 결과창에서 자동 저장, 최근 4개 보관, 골라서 다음 날부터 이어하기 |
+| 엔딩 갤러리 | [`EndingRecords`](Assets/Scripts/Core/EndingRecords.cs), [`GalleryPanelUI`](Assets/Scripts/UI/GalleryPanelUI.cs) | 본 엔딩 기록(회차와 무관하게 유지), 타이틀에서 카드로 다시 보기 |
+| 연출 | [`SleepEffect`](Assets/Scripts/Effects/SleepEffect.cs), [`PillPickupMotion`](Assets/Scripts/Effects/PillPickupMotion.cs) | 잠들 때 눈 깜빡임 + 초점 흐림(DoF), UI 위에 3D 파티클을 올린 알약 획득 모션 |
 | 회차 초기화 | [`GameSession`](Assets/Scripts/Core/GameSession.cs) | 새 게임 시작 시 모든 매니저 상태를 한 번에 초기화 |
+
+연출 · 이펙트 · 셰이더 작업은 [TA 작업 정리](Docs/TA-Portfolio.md)에 문제 → 해결 → 기술 포인트 순서로 자세히 적었습니다.
 
 ---
 
 ## 코드 품질 개선 작업
 
-팀 프로젝트를 마친 뒤 포트폴리오용으로 구조를 정리하고 버그를 수정했습니다. 작업 단위별 커밋으로 남겨 두었습니다.
+팀 프로젝트를 마친 뒤 포트폴리오용으로 구조를 정리하고 버그를 수정했습니다. (작업 기록은 원본 비공개 저장소에 작업 단위별 커밋으로 남겨 두었습니다.)
 
 ### 안전망: 스모크 테스트
 리팩터링으로 씬 연결이 끊기는 것을 막기 위해, 먼저 PlayMode 테스트를 만들었습니다. ([`SceneSmokeTests`](Assets/Tests/PlayMode/SceneSmokeTests.cs))
@@ -110,9 +126,21 @@ flowchart LR
 | 선택지 표정이 점수와 무관하게 버튼 위치로 결정됨 | 버튼마다 Animator 트리거가 고정 연결됨 | 점수 기반 반응으로 교체 |
 | 표정 파티클이 중간에 끊김 | 클릭 직후 꺼지는 선택지 패널에서 코루틴 실행 | 항상 켜져 있는 오브젝트로 이동 |
 | 가구를 확대하지 않아도 멀리서 아이템 획득 가능 | `OnMouseDown`과 카메라 레이캐스트가 이중으로 처리 | 클릭 처리를 카메라 한 곳으로 |
+| 예/아니오를 눌렀는데 두 버튼 모두 선택 이미지로 남음 | 이전에 선택된 버튼의 선택 상태가 그대로 남음 | [`ExclusiveButtonGroup`](Assets/Scripts/UI/ExclusiveButtonGroup.cs)로 누른 버튼만 선택, 열릴 때 초기화 |
+| 이어하기 후 불러오기 창이 다음 씬에 계속 떠 있음 | 패널이 씬 전환에도 남는 페이드 캔버스(DontDestroyOnLoad)에 붙음 | [`PanelSpawner`](Assets/Scripts/UI/PanelSpawner.cs)가 현재 씬의 캔버스를 고르도록 |
+| 해변에서 아이템이 너무 밝게 보임 | 카메라 손전등만 어둡게 하고 햇빛 · 강한 포인트 라이트는 그대로 | 원래 자리 대비 받는 빛을 추정해 아이템 색만 보정 (MaterialPropertyBlock) |
+| 아이템이 확대될 때 순간 엄청 커졌다가 가운데로 감 | 피벗이 모델과 떨어진 아이템을 피벗 기준으로 이동 | 모델의 보이는 중심을 기준으로 이동 |
+| 합치기 결과 팝업이 아이템 슬롯 뒤에 깔림 | 슬롯 하위 Canvas의 정렬 순서가 껐다 켤 때 바뀜 | 열 때마다 순서를 다시 지정 |
 
 ### 신규 연출
-- 팀원이 제작한 얼굴 모퍼(블렌드셰이프)를 연결했습니다. 선택지 결과에 따라 표정이 부드럽게 바뀌었다가 돌아옵니다. 교체 전에 새 메쉬와 기존 메쉬의 바인드포즈·바운드가 일치하는지 검증했습니다.
+- **아이템 획득:** 3D 아이템이 화면 가운데로 떠올라 둥실거리고, 드래그로 돌려본 뒤 가져가거나 제자리로 돌려놓습니다.
+- **잠드는 연출:** 눈꺼풀이 무겁게 깜빡이는 동안 URP Depth of Field Volume의 weight를 같은 곡선으로 올려 초점이 흐려집니다.
+- **알약 획득 모션:** Screen Space Overlay UI 위에 3D 파티클을 보여주려고, 전용 카메라로 RenderTexture에 찍어 UI 안에 넣었습니다.
+- **캐릭터 표정:** 팀원이 제작한 얼굴 모퍼(블렌드셰이프)를 연결했습니다. 선택지 결과에 따라 표정이 부드럽게 바뀌었다가 돌아옵니다. 교체 전에 새 메쉬와 기존 메쉬의 바인드포즈·바운드가 일치하는지 검증했습니다.
+
+### 테스트
+- 스모크 테스트 외에 기능 테스트를 추가했습니다: 합치기 흐름, 저장 · 이어하기, 엔딩 갤러리, 대사의 플레이어 이름 · 조사 치환.
+- 테스트 어셈블리가 게임 코드를 직접 참조하지 않는 구조라, 리플렉션으로 타입과 필드를 찾아 검증합니다.
 
 ### 에셋 정리
 - 빌드 씬에서 시작해 GUID 참조를 따라가는 방식으로, 실제로 쓰지 않는 에셋을 찾아 정리했습니다.
@@ -158,7 +186,7 @@ Docs/                 TA 작업 정리
 - 에셋스토어 리소스: 툰 셰이더(Toon Shaders Pro), 배경 에셋, VFX 팩, DOTween 등
 - 씬·프리팹·모델·사운드·이미지 등 리소스 파일 (코드와 셰이더만 공개)
 
-원본 Unity 프로젝트는 비공개 저장소로 관리합니다. 필요하면 요청 시 플레이 빌드를 제공합니다.
+원본 Unity 프로젝트는 비공개 저장소로 관리합니다. 플레이는 위의 [Releases](../../releases/latest) 빌드로 할 수 있습니다.
 
 ## 사용 기술
 - Unity 6, URP, C#
