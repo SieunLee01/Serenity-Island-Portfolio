@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| **영상** | <!-- TODO: YouTube 링크 --> |
+| **영상** | [전체 플레이 영상 (약 7분, 720p)](Media/serenity-play.mp4) — 낮 대화 → 밤 탐색 → 엔딩 · 갤러리 |
 | **다운로드 (Windows)** | [Releases](../../releases/latest) 에서 `SerenityIsland-Windows.zip`을 받아 압축을 풀고 `Serenity Island` 폴더의 `Serenity Island.exe` 실행 |
 
 **조작법**
@@ -20,7 +20,7 @@
 - **태블릿:** 화면의 태블릿 버튼 → 메모 탭에서 아이템 보기 · 버리기 · 합치기
 - 밤 탐색은 **120초 제한**입니다. 체크포인트 책을 클릭하면 하루가 끝납니다.
 
-<!-- TODO: 대표 스크린샷 -->
+[![플레이 영상 보기](Media/play-thumb.jpg)](Media/serenity-play.mp4)
 
 | 항목 | 내용 |
 |---|---|
